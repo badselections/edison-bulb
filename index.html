@@ -102,12 +102,12 @@
   .name{position:fixed;left:0;right:0;top:52svh;z-index:2147480002;text-align:center;padding:0 20px;pointer-events:none}
   .name h1{margin:0;font:400 clamp(46px,13vw,96px)/1 "Marcellus",serif;direction:ltr;color:var(--ink)}
   .name h1 b{font:700 1em/1 "Readex Pro",sans-serif;letter-spacing:-.03em;color:var(--brass)}
-  .name h2{margin:12px 0 0;font:600 clamp(28px,8vw,46px)/1.15 "Readex Pro",sans-serif;color:var(--glow)}
+  .name h2{margin:4px 0 0;padding:.15em 0 .3em;font:600 clamp(28px,8vw,46px)/1.4 "Readex Pro",sans-serif;color:var(--glow)}
   /* sign words: dim until they light up one by one */
-  .name .ch,.name b .ch,.name h2{color:transparent;transition:color .4s}
-  .name .ch.lit{color:var(--ink);animation:sign .5s ease-out;text-shadow:0 0 14px #ffc98a99,0 0 34px #ffa04a55}
-  .name b .ch.lit{color:var(--brass)}
-  .name h2.lit{color:var(--glow);animation:sign .6s ease-out;text-shadow:0 0 14px #ffb45799,0 0 30px #ff9a3c55}
+  .name .ch{display:inline-block;padding:.1em 0 .2em}
+  .name .ch,.name h2{opacity:0;transition:opacity .4s}
+  .name .ch.lit{opacity:1;animation:sign .5s ease-out;text-shadow:0 0 14px #ffc98a99,0 0 34px #ffa04a55}
+  .name h2.lit{opacity:1;animation:sign .6s ease-out;text-shadow:0 0 14px #ffb45799,0 0 30px #ff9a3c55}
   @keyframes sign{0%{opacity:.15}20%{opacity:1}35%{opacity:.25}55%{opacity:1}70%{opacity:.6}100%{opacity:1}}
   .name::before{content:"";position:absolute;inset:-40px -10px;z-index:-1;
     background:radial-gradient(closest-side,#0d0a0799,#0d0a0700)}
