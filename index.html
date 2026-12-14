@@ -114,8 +114,10 @@
 <style>
   .lamp{position:fixed;inset:0;pointer-events:none;z-index:2147480001;opacity:0;
     background-repeat:no-repeat;filter:brightness(1.2) saturate(1.08)}
+  .lamp{transition:opacity 3.6s cubic-bezier(.45,0,.25,1)}
   .lamp.on{animation:lampOn .7s ease-out forwards}
-  .lamp.out{opacity:0!important;animation:none;transition:opacity 3s ease}
+  .lamp.lit{opacity:1}
+  .lamp.fast{transition-duration:.4s}
   @keyframes lampOn{0%{opacity:0}18%{opacity:.75}30%{opacity:.12}48%{opacity:.9}60%{opacity:.45}100%{opacity:1}}
 </style>
 
@@ -159,7 +161,12 @@
     { x: 620, y: 1220, r: 130 }, // white drum lamp
     { x: 1000, y: 960, r: 140 }  // gold wall sconces
   ];
-  const lampEls = LAMPS.map(() => { const d = document.createElement("div"); d.className = "lamp"; return d; });
+  const lampEls = LAMPS.map(() => {
+    const d = document.createElement("div"); d.className = "lamp";
+    // when the flicker ends, hold it lit with a plain opacity so it can fade out smoothly later
+    d.addEventListener("animationend", () => { d.classList.add("lit"); d.classList.remove("on"); });
+    return d;
+  });
   function placeLamps() {
     const vw = innerWidth, vh = innerHeight, k = Math.max(vw / IMG.w, vh / IMG.h);
     const ox = (vw - IMG.w * k) / 2, oy = (vh - IMG.h * k) / 2, bw = IMG.w * k, bh = IMG.h * k;
@@ -191,15 +198,17 @@
   const later = (ms, fn) => timers.push(setTimeout(fn, ms));
   function lightShow() {
     clearTimers();
-    lampEls.forEach(d => d.classList.remove("on", "out"));
+    lampEls.forEach(d => d.classList.remove("on", "lit", "fast"));
     const start = 2200, gap = 450;
     lampEls.forEach((d, i) => later(start + i * gap, () => { d.classList.add("on"); tick(); }));
-    const end = start + lampEls.length * gap + 500;
-    later(end, () => { fadeTo(LIT, 3500); lampEls.forEach(d => d.classList.add("out")); });
+    const end = start + lampEls.length * gap + 700;
+    // the room brightens first, then the lamp glows melt into it
+    later(end, () => fadeTo(LIT, 4200));
+    later(end + 1400, () => lampEls.forEach(d => d.classList.remove("lit")));
   }
   function lightsOff() {
     clearTimers();
-    lampEls.forEach(d => { d.classList.remove("on"); d.classList.add("out"); });
+    lampEls.forEach(d => { d.classList.add("fast"); d.classList.remove("on", "lit"); });
     fadeTo(DARK, 600);
   }
   bulb.addEventListener("change", e => { e.detail.on ? lightShow() : lightsOff(); });
