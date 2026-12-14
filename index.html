@@ -193,14 +193,8 @@
   .room[aria-pressed=true]{background:#f4e9da;color:#1a120a}
   .dim{display:flex;align-items:center;gap:10px;padding:0 6px;color:var(--soft);font-size:13px}
   .dim input{flex:1;accent-color:var(--glow);height:28px}
-  .hint{position:fixed;left:50%;top:52svh;transform:translateX(-50%);z-index:2147483000;padding:10px 18px;border-radius:999px;
-    background:#1c150ecc;border:1px solid #d6a86566;color:var(--ink);font-size:15px;white-space:nowrap;
-    animation:pulse 2s ease-in-out infinite;transition:opacity .5s}
-  .hint.off{opacity:0;pointer-events:none}
-  @keyframes pulse{50%{box-shadow:0 0 0 8px #d6a86518}}
   :focus-visible{outline:2px solid var(--glow);outline-offset:2px}
 </style>
-<div class="hint" id="hint">المس اللمبة</div>
 <div class="bar" role="toolbar" aria-label="التحكم بالإضاءة">
   <div class="row">
     <button class="pw" id="pw" aria-pressed="false" aria-label="تشغيل اللمبة">
@@ -293,11 +287,10 @@
   const state = { on: false, temp: "warm", room: false };
   bulb.set({ on: false, controls: false, x: 0.5, y: 0.27, size: 0.12, reach: 0.95, revealReach: 2.1, dark: 0.96, mode: "room", ...TEMPS.warm });
 
-  const pw = document.getElementById("pw"), hint = document.getElementById("hint");
+  const pw = document.getElementById("pw");
   function ui() {
     pw.setAttribute("aria-pressed", state.on);
     pw.setAttribute("aria-label", state.on ? "إطفاء اللمبة" : "تشغيل اللمبة");
-    if (state.on) hint.classList.add("off");
   }
   bulb.addEventListener("change", e => { state.on = !!e.detail.on; ui(); });
   pw.addEventListener("click", () => bulb.toggle());
