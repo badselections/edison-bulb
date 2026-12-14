@@ -99,16 +99,24 @@
 </header>
 
 <style>
-  .name{position:fixed;left:0;right:0;top:52svh;text-align:center;padding:0 20px;pointer-events:none}
+  .name{position:fixed;left:0;right:0;top:52svh;z-index:2147480002;text-align:center;padding:0 20px;pointer-events:none}
   .name h1{margin:0;font:400 clamp(46px,13vw,96px)/1 "Marcellus",serif;direction:ltr;color:var(--ink)}
   .name h1 b{font:700 1em/1 "Readex Pro",sans-serif;letter-spacing:-.03em;color:var(--brass)}
   .name h2{margin:12px 0 0;font:600 clamp(28px,8vw,46px)/1.15 "Readex Pro",sans-serif;color:var(--glow)}
+  /* sign letters: dim until they light up one by one */
+  .name .ch{color:#f4e9da14;transition:color .2s}
+  .name b .ch{color:#d6a86518}
+  .name h2{color:#ffb45714}
+  .name .ch.lit{color:var(--ink);animation:sign .5s ease-out;text-shadow:0 0 14px #ffc98a99,0 0 34px #ffa04a55}
+  .name b .ch.lit{color:var(--brass)}
+  .name h2.lit{color:var(--glow);animation:sign .6s ease-out;text-shadow:0 0 14px #ffb45799,0 0 30px #ff9a3c55}
+  @keyframes sign{0%{opacity:.15}20%{opacity:1}35%{opacity:.25}55%{opacity:1}70%{opacity:.6}100%{opacity:1}}
   .name::before{content:"";position:absolute;inset:-40px -10px;z-index:-1;
     background:radial-gradient(closest-side,#0d0a0799,#0d0a0700)}
 </style>
 <div class="name">
-  <h1 data-shadow-text="16"><b>brg</b> Lighting</h1>
-  <h2 data-shadow-text="12">الضوء الوهاج</h2>
+  <h1 aria-label="brg Lighting"><b><span class="ch">b</span><span class="ch">r</span><span class="ch">g</span></b> <span class="ch">L</span><span class="ch">i</span><span class="ch">g</span><span class="ch">h</span><span class="ch">t</span><span class="ch">i</span><span class="ch">n</span><span class="ch">g</span></h1>
+  <h2 id="tag">الضوء الوهاج</h2>
 </div>
 
 <style>
@@ -306,9 +314,16 @@
   function lightShow() {
     clearTimers();
     lampEls.forEach(d => d.classList.remove("on", "lit", "fast"));
+    document.querySelectorAll(".name .ch.lit, #tag.lit").forEach(c => c.classList.remove("lit"));
     const start = 2200, gap = 450;
     lampEls.forEach((d, i) => later(start + i * gap, () => { d.classList.add("on"); tick(); }));
-    const end = start + lampEls.length * gap + 700;
+    // then the shop name lights up letter by letter, and the tagline after it
+    const chars = [...document.querySelectorAll(".name .ch")], tag = document.getElementById("tag");
+    const nameAt = start + lampEls.length * gap + 400, step = 160;
+    chars.forEach((c, i) => later(nameAt + i * step, () => { c.classList.add("lit"); tick(); }));
+    const tagAt = nameAt + chars.length * step + 350;
+    later(tagAt, () => { tag.classList.add("lit"); tick(); });
+    const end = tagAt + 900;
     // the room brightens first, then the lamp glows melt into it
     later(end, () => fadeTo(LIT, 4200));
     later(end + 3600, () => document.body.classList.add("ready"));
@@ -318,6 +333,7 @@
   function lightsOff() {
     clearTimers();
     lampEls.forEach(d => { d.classList.add("fast"); d.classList.remove("on", "lit"); });
+    document.querySelectorAll(".name .ch.lit, #tag.lit").forEach(c => c.classList.remove("lit"));
     document.body.classList.remove("ready"); closeProduct();
     fadeTo(DARK, 600);
   }
