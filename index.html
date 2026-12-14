@@ -121,6 +121,40 @@
   @keyframes lampOn{0%{opacity:0}18%{opacity:.75}30%{opacity:.12}48%{opacity:.9}60%{opacity:.45}100%{opacity:1}}
 </style>
 
+<style>
+  .dot{position:fixed;z-index:2147480002;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;padding:0;background:none;
+    cursor:pointer;opacity:0;pointer-events:none;transition:opacity .8s}
+  .dot::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;
+    background:#fff3dc;box-shadow:0 0 0 4px #ffffff40,0 0 14px #ffcf8a;animation:dot 2.2s ease-in-out infinite}
+  @keyframes dot{50%{box-shadow:0 0 0 9px #ffffff10,0 0 18px #ffcf8a}}
+  body.ready .dot{opacity:1;pointer-events:auto}
+  body.open .dot{opacity:0;pointer-events:none}
+
+  .veil{position:fixed;inset:0;z-index:2147482000;background:#0d0a0700;backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);
+    pointer-events:none;transition:background .55s ease,backdrop-filter .55s ease,-webkit-backdrop-filter .55s ease}
+  body.open .veil{background:#0d0a07b3;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);pointer-events:auto}
+  .fly{position:fixed;z-index:2147482001;left:0;top:0;background-repeat:no-repeat;transform-origin:0 0;
+    -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%);
+    mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%);
+    transition:transform .65s cubic-bezier(.2,.8,.2,1),-webkit-mask-image .65s;pointer-events:none;will-change:transform}
+  .info{position:fixed;z-index:2147482002;left:0;right:0;text-align:center;padding:0 24px;pointer-events:none}
+  .info .ln{height:2px;width:min(220px,60vw);margin:0 auto 14px;background:linear-gradient(90deg,transparent,var(--brass),transparent);
+    transform:scaleX(0);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+  .info h3,.info .pr,.info a{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+  .info h3{margin:0;font:600 21px/1.35 "Readex Pro",sans-serif;color:var(--ink)}
+  .info .pr{margin-top:6px;font:700 34px/1.1 "Readex Pro",sans-serif;color:var(--glow)}
+  .info .pr span{font-size:16px;font-weight:400;color:var(--soft)}
+  .info a{display:inline-flex;align-items:center;justify-content:center;margin-top:18px;height:48px;padding:0 26px;border-radius:999px;
+    background:var(--brass);color:#1a120a;font-weight:700;text-decoration:none;pointer-events:auto}
+  .info.show .ln{transform:scaleX(1);transition-delay:.45s}
+  .info.show h3{opacity:1;transform:none;transition-delay:.6s}
+  .info.show .pr{opacity:1;transform:none;transition-delay:.72s}
+  .info.show a{opacity:1;transform:none;transition-delay:.85s}
+  .info.hide *{transition-delay:0s!important;transition-duration:.25s!important}
+</style>
+<div class="veil" id="veil"></div>
+<div class="info" id="info"><div class="ln"></div><h3 id="pName"></h3><div class="pr" id="pPrice"></div><a id="pOrder" href="#" target="_blank" rel="noopener">اطلب واتساب</a></div>
+
 <edison-bulb></edison-bulb>
 
 <script>
@@ -181,6 +215,80 @@
   addEventListener("resize", placeLamps);
   addEventListener("load", () => setTimeout(() => { lampEls.forEach(d => document.body.appendChild(d)); placeLamps(); }, 200));
 
+
+  // ---- tap a product in the photo: it flies to the screen and shows its price ----
+  // box = [x0, y0, x1, y1] in the original photo's pixels; dot = where the tap point sits
+  const PRODUCTS = [
+    { n: "ثريا كريستال فاخرة", p: 4850, box: [760, 0, 1200, 640], dot: [960, 330] },
+    { n: "ثريا كريستال كلاسيك", p: 2900, box: [0, 0, 340, 270], dot: [170, 120] },
+    { n: "ثريا ذهبية دائرية", p: 1750, box: [430, 0, 870, 270], dot: [650, 120] },
+    { n: "ثريا الورد البيضاء", p: 2200, box: [60, 290, 440, 650], dot: [240, 460] },
+    { n: "معلّقة كريستال حلزونية", p: 1380, box: [430, 560, 610, 870], dot: [520, 700] },
+    { n: "معلّقة كرة منقوشة", p: 340, box: [100, 610, 270, 790], dot: [185, 700] },
+    { n: "أباجورة ذهبية بقاعدة رخام", p: 690, box: [0, 870, 340, 1470], dot: [150, 1020] },
+    { n: "أباجورة أرضية بيضاء", p: 520, box: [540, 1150, 720, 1520], dot: [622, 1225] },
+    { n: "جداري مخروطي ذهبي", p: 260, box: [940, 870, 1080, 1060], dot: [1000, 960] }
+  ];
+  const fmt = n => n.toLocaleString("ar-SA");
+  const cover = () => {
+    const vw = innerWidth, vh = innerHeight, k = Math.max(vw / IMG.w, vh / IMG.h);
+    return { k, ox: (vw - IMG.w * k) / 2, oy: (vh - IMG.h * k) / 2, vw, vh };
+  };
+  const dots = PRODUCTS.map((P, i) => {
+    const b = document.createElement("button");
+    b.className = "dot"; b.setAttribute("aria-label", P.n);
+    b.addEventListener("click", () => openProduct(i));
+    document.body.appendChild(b); return b;
+  });
+  function placeDots() {
+    const c = cover();
+    PRODUCTS.forEach((P, i) => { dots[i].style.left = (c.ox + P.dot[0] * c.k) + "px"; dots[i].style.top = (c.oy + P.dot[1] * c.k) + "px"; });
+  }
+  addEventListener("resize", placeDots); placeDots();
+
+  const veil = document.getElementById("veil"), info = document.getElementById("info");
+  let fly = null, openIdx = -1;
+  function openProduct(i) {
+    if (fly) return;
+    const P = PRODUCTS[i], c = cover(), [x0, y0, x1, y1] = P.box;
+    const cw = x1 - x0, ch = y1 - y0;
+    // where the crop sits on screen now
+    const S = { x: c.ox + x0 * c.k, y: c.oy + y0 * c.k, w: cw * c.k, h: ch * c.k };
+    // where it lands: centred, as large as fits above the price
+    const maxW = Math.min(c.vw * .86, 460), maxH = c.vh * .5;
+    const f = Math.min(maxW / cw, maxH / ch);
+    const F = { w: cw * f, h: ch * f }; F.x = (c.vw - F.w) / 2; F.y = Math.max(70, c.vh * .44 - F.h / 2 - 40);
+    fly = document.createElement("div"); fly.className = "fly";
+    Object.assign(fly.style, {
+      width: F.w + "px", height: F.h + "px",
+      backgroundImage: 'url("shop.jpg")',
+      backgroundSize: (IMG.w * f) + "px " + (IMG.h * f) + "px",
+      backgroundPosition: (-x0 * f) + "px " + (-y0 * f) + "px",
+      transform: `translate(${S.x}px,${S.y}px) scale(${S.w / F.w})`
+    });
+    document.body.appendChild(fly);
+    fly.getBoundingClientRect();
+    requestAnimationFrame(() => { fly.style.transform = `translate(${F.x}px,${F.y}px) scale(1)`; });
+    fly._from = S; fly._to = F;
+    document.getElementById("pName").textContent = P.n;
+    document.getElementById("pPrice").innerHTML = fmt(P.p) + " <span>ر.س</span>";
+    document.getElementById("pOrder").href = wa(`السلام عليكم، أبغى أطلب من brg Lighting:\n${P.n} — ${fmt(P.p)} ر.س`);
+    info.style.top = (F.y + F.h + 18) + "px";
+    info.classList.remove("hide"); info.classList.add("show");
+    document.body.classList.add("open"); openIdx = i;
+  }
+  function closeProduct() {
+    if (!fly) return;
+    const el = fly, S = el._from, F = el._to;
+    info.classList.add("hide"); info.classList.remove("show");
+    document.body.classList.remove("open");
+    el.style.transform = `translate(${S.x}px,${S.y}px) scale(${S.w / F.w})`;
+    setTimeout(() => { el.remove(); if (fly === el) fly = null; }, 680);
+    openIdx = -1;
+  }
+  veil.addEventListener("click", closeProduct);
+  addEventListener("keydown", e => { if (e.key === "Escape") closeProduct(); });
+
   // a faint click for each lamp (same shared audio as the bulb)
   function tick() {
     try {
@@ -204,11 +312,13 @@
     const end = start + lampEls.length * gap + 700;
     // the room brightens first, then the lamp glows melt into it
     later(end, () => fadeTo(LIT, 4200));
+    later(end + 3600, () => document.body.classList.add("ready"));
     later(end + 1400, () => lampEls.forEach(d => d.classList.remove("lit")));
   }
   function lightsOff() {
     clearTimers();
     lampEls.forEach(d => { d.classList.add("fast"); d.classList.remove("on", "lit"); });
+    document.body.classList.remove("ready"); closeProduct();
     fadeTo(DARK, 600);
   }
   bulb.addEventListener("change", e => { e.detail.on ? lightShow() : lightsOff(); });
