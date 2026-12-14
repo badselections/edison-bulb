@@ -104,9 +104,7 @@
   .name h1 b{font:700 1em/1 "Readex Pro",sans-serif;letter-spacing:-.03em;color:var(--brass)}
   .name h2{margin:12px 0 0;font:600 clamp(28px,8vw,46px)/1.15 "Readex Pro",sans-serif;color:var(--glow)}
   /* sign words: dim until they light up one by one */
-  .name .ch{color:#f4e9da14;transition:color .2s}
-  .name b .ch{color:#d6a86518}
-  .name h2{color:#ffb45714}
+  .name .ch,.name b .ch,.name h2{color:transparent;transition:color .4s}
   .name .ch.lit{color:var(--ink);animation:sign .5s ease-out;text-shadow:0 0 14px #ffc98a99,0 0 34px #ffa04a55}
   .name b .ch.lit{color:var(--brass)}
   .name h2.lit{color:var(--glow);animation:sign .6s ease-out;text-shadow:0 0 14px #ffb45799,0 0 30px #ff9a3c55}
