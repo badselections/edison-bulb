@@ -54,6 +54,44 @@
   });
 })();
 </script>
+<script>
+/* Sound check panel: open the page with ?debug at the end of the link */
+(function () {
+  if (location.search.indexOf("debug") < 0) return;
+  var made = 0, Proto = (window.AudioContext && window.AudioContext.prototype) || null;
+  if (Proto && Proto.createOscillator) {
+    var o = Proto.createOscillator;
+    Proto.createOscillator = function () { made++; return o.apply(this, arguments); };
+  }
+  var box = document.createElement("div");
+  box.style.cssText = "position:fixed;top:10px;left:10px;right:10px;z-index:2147483647;background:#fff;color:#000;font:14px/1.5 -apple-system,sans-serif;padding:10px 12px;border-radius:12px;direction:ltr";
+  var txt = document.createElement("div");
+  var beep = document.createElement("button");
+  beep.textContent = "Beep test";
+  beep.style.cssText = "margin-top:8px;font:inherit;padding:8px 14px;border-radius:8px;border:1px solid #000;background:#ffd08a";
+  box.append(txt, beep);
+  function ctx() { try { return new window.AudioContext(); } catch (e) { return null; } }
+  function show() {
+    var c = ctx();
+    txt.textContent = "v4 | audio: " + (c ? c.state : "none") +
+      " | clicks made: " + made +
+      " | session: " + (navigator.audioSession ? navigator.audioSession.type : "n/a");
+  }
+  beep.addEventListener("click", function () {
+    var c = ctx(); if (!c) return;
+    try {
+      c.resume();
+      var g = c.createGain(), osc = c.createOscillator();
+      osc.frequency.value = 660; g.gain.value = 0.3;
+      osc.connect(g).connect(c.destination);
+      osc.start(); osc.stop(c.currentTime + 0.4);
+    } catch (e) { txt.textContent = "error: " + e; }
+    setTimeout(show, 100);
+  });
+  function add() { document.body.appendChild(box); show(); setInterval(show, 500); }
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", add) : add();
+})();
+</script>
 <script src="edison-bulb.js"></script>
 </head>
 <body style="margin:0;min-height:100vh;background:#0b0b0e">
