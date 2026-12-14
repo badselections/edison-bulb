@@ -103,7 +103,7 @@
   .name h1{margin:0;font:400 clamp(46px,13vw,96px)/1 "Marcellus",serif;direction:ltr;color:var(--ink)}
   .name h1 b{font:700 1em/1 "Readex Pro",sans-serif;letter-spacing:-.03em;color:var(--brass)}
   .name h2{margin:12px 0 0;font:600 clamp(28px,8vw,46px)/1.15 "Readex Pro",sans-serif;color:var(--glow)}
-  /* sign letters: dim until they light up one by one */
+  /* sign words: dim until they light up one by one */
   .name .ch{color:#f4e9da14;transition:color .2s}
   .name b .ch{color:#d6a86518}
   .name h2{color:#ffb45714}
@@ -115,7 +115,7 @@
     background:radial-gradient(closest-side,#0d0a0799,#0d0a0700)}
 </style>
 <div class="name">
-  <h1 aria-label="brg Lighting"><b><span class="ch">b</span><span class="ch">r</span><span class="ch">g</span></b> <span class="ch">L</span><span class="ch">i</span><span class="ch">g</span><span class="ch">h</span><span class="ch">t</span><span class="ch">i</span><span class="ch">n</span><span class="ch">g</span></h1>
+  <h1 aria-label="brg Lighting"><b><span class="ch">brg</span></b> <span class="ch">Lighting</span></h1>
   <h2 id="tag">الضوء الوهاج</h2>
 </div>
 
@@ -317,11 +317,11 @@
     document.querySelectorAll(".name .ch.lit, #tag.lit").forEach(c => c.classList.remove("lit"));
     const start = 2200, gap = 450;
     lampEls.forEach((d, i) => later(start + i * gap, () => { d.classList.add("on"); tick(); }));
-    // then the shop name lights up letter by letter, and the tagline after it
+    // then the shop name lights up word by word, and the tagline after it
     const chars = [...document.querySelectorAll(".name .ch")], tag = document.getElementById("tag");
-    const nameAt = start + lampEls.length * gap + 400, step = 160;
+    const nameAt = start + lampEls.length * gap + 400, step = 750;
     chars.forEach((c, i) => later(nameAt + i * step, () => { c.classList.add("lit"); tick(); }));
-    const tagAt = nameAt + chars.length * step + 350;
+    const tagAt = nameAt + chars.length * step;
     later(tagAt, () => { tag.classList.add("lit"); tick(); });
     const end = tagAt + 900;
     // the room brightens first, then the lamp glows melt into it
