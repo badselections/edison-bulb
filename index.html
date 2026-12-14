@@ -139,7 +139,7 @@
   }
   bulb.addEventListener("change", e => {
     clearTimeout(wait);
-    if (e.detail.on) wait = setTimeout(() => fadeTo(LIT, 2600), 900);
+    if (e.detail.on) wait = setTimeout(() => fadeTo(LIT, 4500), 2500);
     else fadeTo(DARK, 600);
   });
 }
