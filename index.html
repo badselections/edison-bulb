@@ -98,6 +98,19 @@
   </a>
 </header>
 
+<style>
+  .name{position:fixed;left:0;right:0;top:52svh;text-align:center;padding:0 20px;pointer-events:none}
+  .name h1{margin:0;font:400 clamp(46px,13vw,96px)/1 "Marcellus",serif;direction:ltr;color:var(--ink)}
+  .name h1 b{font:700 1em/1 "Readex Pro",sans-serif;letter-spacing:-.03em;color:var(--brass)}
+  .name h2{margin:12px 0 0;font:600 clamp(28px,8vw,46px)/1.15 "Readex Pro",sans-serif;color:var(--glow)}
+  .name::before{content:"";position:absolute;inset:-40px -10px;z-index:-1;
+    background:radial-gradient(closest-side,#0d0a07cc,#0d0a0700)}
+</style>
+<div class="name">
+  <h1 data-shadow-text="16"><b>brg</b> Lighting</h1>
+  <h2 data-shadow-text="12">الضوء الوهاج</h2>
+</div>
+
 <edison-bulb></edison-bulb>
 
 <script>
