@@ -1,9 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Edison</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>brg Lighting | الضوء الوهاج</title>
+<meta name="description" content="brg Lighting — ثريات، معلّقات، سبوتات وإضاءة خارجية. الضوء الوهاج.">
+<meta name="theme-color" content="#0d0a07">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+  :root{--wall:#17110c;--card:#231a12;--line:#3a2c1f;--ink:#f4e9da;--soft:#c9b49a;--brass:#d6a865;--glow:#ffb457}
+  *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+  html{background:#0d0a07}
+  body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.6 "Readex Pro",system-ui,sans-serif;overflow-x:clip}
+  a{color:inherit}
+  button{font:inherit;color:inherit}
+  .lat{font-family:"Marcellus",serif;letter-spacing:.02em}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 <script>
 /* iPhone sound fix: the bulb's click is made with Web Audio. Safari only lets that
    play from a context that was started inside a tap, so we hand the bulb one shared
@@ -54,47 +69,256 @@
   });
 })();
 </script>
-<script>
-/* Sound check panel: open the page with ?debug at the end of the link */
-(function () {
-  if (location.search.indexOf("debug") < 0) return;
-  var made = 0, Proto = (window.AudioContext && window.AudioContext.prototype) || null;
-  if (Proto && Proto.createOscillator) {
-    var o = Proto.createOscillator;
-    Proto.createOscillator = function () { made++; return o.apply(this, arguments); };
-  }
-  var box = document.createElement("div");
-  box.style.cssText = "position:fixed;top:10px;left:10px;right:10px;z-index:2147483647;background:#fff;color:#000;font:14px/1.5 -apple-system,sans-serif;padding:10px 12px;border-radius:12px;direction:ltr";
-  var txt = document.createElement("div");
-  var beep = document.createElement("button");
-  beep.textContent = "Beep test";
-  beep.style.cssText = "margin-top:8px;font:inherit;padding:8px 14px;border-radius:8px;border:1px solid #000;background:#ffd08a";
-  box.append(txt, beep);
-  function ctx() { try { return new window.AudioContext(); } catch (e) { return null; } }
-  function show() {
-    var c = ctx();
-    txt.textContent = "v4 | audio: " + (c ? c.state : "none") +
-      " | clicks made: " + made +
-      " | session: " + (navigator.audioSession ? navigator.audioSession.type : "n/a");
-  }
-  beep.addEventListener("click", function () {
-    var c = ctx(); if (!c) return;
-    try {
-      c.resume();
-      var g = c.createGain(), osc = c.createOscillator();
-      osc.frequency.value = 660; g.gain.value = 0.3;
-      osc.connect(g).connect(c.destination);
-      osc.start(); osc.stop(c.currentTime + 0.4);
-    } catch (e) { txt.textContent = "error: " + e; }
-    setTimeout(show, 100);
-  });
-  function add() { document.body.appendChild(box); show(); setInterval(show, 500); }
-  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", add) : add();
-})();
-</script>
 <script src="edison-bulb.js"></script>
 </head>
-<body style="margin:0;min-height:100vh;background:#0b0b0e">
+<body>
+
+<!-- Fixed header: sits above the bulb's darkness so it stays readable -->
+<style>
+  .top{position:fixed;top:0;left:0;right:0;z-index:2147483000;display:flex;align-items:center;justify-content:space-between;
+    padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:linear-gradient(#0d0a07ee,#0d0a0700)}
+  .logo{display:flex;align-items:baseline;gap:7px;text-decoration:none;direction:ltr}
+  .logo b{font:700 26px/1 "Readex Pro",sans-serif;letter-spacing:-.02em;color:var(--brass)}
+  .logo span{font:20px/1 "Marcellus",serif;color:var(--ink);opacity:.9}
+  .wa{display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-radius:999px;border:1px solid #d6a86555;
+    background:#1c150ecc;text-decoration:none;font-size:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .wa svg{width:18px;height:18px}
+</style>
+<header class="top">
+  <a class="logo" href="#" aria-label="brg Lighting"><b>brg</b><span>Lighting</span></a>
+  <a class="wa" id="waTop" href="#" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.7-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3Z"/></svg>
+    اطلب واتساب
+  </a>
+</header>
+
+<!-- Hero: the bulb hangs above this text and lights it -->
+<style>
+  .hero{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;
+    padding:0 20px calc(30svh + env(safe-area-inset-bottom))}
+  .hero h1{margin:0;font:400 clamp(46px,13vw,96px)/1 "Marcellus",serif;direction:ltr;color:var(--ink)}
+  .hero h1 b{font:700 1em/1 "Readex Pro",sans-serif;letter-spacing:-.03em;color:var(--brass)}
+  .hero h2{margin:14px 0 0;font:600 clamp(28px,8vw,46px)/1.15 "Readex Pro",sans-serif;color:var(--glow)}
+  .hero p{margin:14px auto 0;max-width:30ch;color:var(--soft);font-size:17px}
+</style>
+<section class="hero">
+  <h1 data-shadow-text="16"><b>brg</b> Lighting</h1>
+  <h2 data-shadow-text="12">الضوء الوهاج</h2>
+  <p>ثريات، معلّقات، سبوتات وإضاءة خارجية. نختار معك الضوء المناسب لكل غرفة.</p>
+</section>
+
+<!-- Light colour section -->
+<style>
+  .sec{max-width:1100px;margin:0 auto;padding:56px 16px}
+  .sec h3{margin:0 0 6px;font:700 clamp(26px,7vw,38px)/1.2 "Readex Pro",sans-serif}
+  .sec .lead{margin:0 0 22px;color:var(--soft)}
+  .temps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .temp{padding:16px 12px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-align:center}
+  .temp i{display:block;width:44px;height:44px;margin:0 auto 10px;border-radius:50%}
+  .temp b{display:block;font-size:17px}
+  .temp small{color:var(--soft);font-size:13px}
+</style>
+<section class="sec" id="temps">
+  <h3 data-shadow-text="10">جرّب لون الإضاءة</h3>
+  <p class="lead">بدّل بين الألوان من الشريط تحت، وشوف كيف يتغير ضوء المكان قبل ما تشتري.</p>
+  <div class="temps">
+    <div class="temp" data-shadow="18"><i style="background:radial-gradient(#ffd59a,#ff9b3d)"></i><b>دافي</b><small>2700K · للمجالس وغرف النوم</small></div>
+    <div class="temp" data-shadow="18"><i style="background:radial-gradient(#fff6e6,#ffd9a6)"></i><b>محايد</b><small>4000K · للمطابخ والمكاتب</small></div>
+    <div class="temp" data-shadow="18"><i style="background:radial-gradient(#ffffff,#cfe0ff)"></i><b>أبيض</b><small>6500K · للمحلات والمستودعات</small></div>
+  </div>
+</section>
+
+<!-- Products: prices only show under the light -->
+<style>
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 16px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:15px;cursor:pointer}
+  .chip[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:#1a120a;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  @media(min-width:760px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .card{display:flex;flex-direction:column;border-radius:20px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+  .card figure{margin:0;aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#3a2a1b,#1d150e 70%)}
+  .card svg{width:72%;height:72%}
+  .card .t{padding:12px 12px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+  .card small{color:var(--soft);font-size:13px}
+  .card h4{margin:0;font-size:16px;line-height:1.35;font-weight:600}
+  .price{margin-top:auto;padding-top:6px;font-weight:700;font-size:18px;color:var(--glow);border-radius:8px;width:fit-content}
+  .price span{font-size:13px;font-weight:400;color:var(--soft)}
+  .order{margin-top:10px;height:44px;border-radius:12px;border:0;background:var(--brass);color:#1a120a;font-weight:600;cursor:pointer}
+  .note{margin:14px 0 0;color:var(--soft);font-size:13px}
+</style>
+<section class="sec" id="shop">
+  <h3 data-shadow-text="10">المعرض</h3>
+  <p class="lead">الأسعار ما تبان إلا تحت الضوء. نزّل للمنتج أو اسحب اللمبة فوقه.</p>
+  <div class="chips" id="chips" role="group" aria-label="الأقسام"></div>
+  <div class="grid" id="grid"></div>
+  <p class="note">المنتجات والأسعار تجريبية.</p>
+</section>
+
+<!-- Visit -->
+<style>
+  .visit{display:grid;gap:12px}
+  @media(min-width:760px){.visit{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .box{padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+  .box b{display:block;color:var(--brass);font-size:14px;font-weight:600;margin-bottom:4px}
+  .box p{margin:0;font-size:17px}
+  .big{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;margin-top:16px;border-radius:16px;
+    background:var(--brass);color:#1a120a;font-weight:700;font-size:17px;text-decoration:none}
+  footer{padding:30px 16px calc(150px + env(safe-area-inset-bottom));text-align:center;color:var(--soft);font-size:13px}
+</style>
+<section class="sec" id="visit">
+  <h3 data-shadow-text="10">زورنا</h3>
+  <p class="lead">تعال شوف الإضاءة على الطبيعة، أو اطلب وتوصلك.</p>
+  <div class="visit">
+    <div class="box" data-shadow="18"><b>الموقع</b><p>حي ـــــ، شارع ـــــ</p></div>
+    <div class="box" data-shadow="18"><b>الدوام</b><p>كل يوم ٩ص – ١٢م · ٤م – ١١م</p></div>
+    <div class="box" data-shadow="18"><b>الخدمات</b><p>توصيل وتركيب</p></div>
+  </div>
+  <a class="big" id="waBig" href="#" target="_blank" rel="noopener">تواصل معنا واتساب</a>
+</section>
+<footer><span class="lat" dir="ltr">brg Lighting</span> · الضوء الوهاج</footer>
+
+<!-- Fixed control bar + first-visit hint -->
+<style>
+  .bar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483000;
+    max-width:560px;margin:0 auto;padding:10px;border-radius:24px;background:#140f0add;border:1px solid #ffffff14;
+    backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);display:grid;gap:10px}
+  .row{display:flex;align-items:center;gap:10px}
+  .pw{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid #ffffff1f;background:#ffffff10;display:grid;place-items:center;cursor:pointer;transition:.25s}
+  .pw[aria-pressed=true]{background:#ffaa4633;border-color:#ffbe5a88;color:#ffd08a;box-shadow:0 0 22px #ffa03c66}
+  .seg{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:#ffffff0d}
+  .seg button{height:40px;border:0;border-radius:12px;background:transparent;font-size:14px;cursor:pointer}
+  .seg button[aria-pressed=true]{background:#f4e9da;color:#1a120a;font-weight:600}
+  .room{flex:none;width:48px;height:48px;border-radius:14px;border:1px solid #ffffff1f;background:#ffffff10;display:grid;place-items:center;cursor:pointer}
+  .room[aria-pressed=true]{background:#f4e9da;color:#1a120a}
+  .dim{display:flex;align-items:center;gap:10px;padding:0 6px;color:var(--soft);font-size:13px}
+  .dim input{flex:1;accent-color:var(--glow);height:28px}
+  .hint{position:fixed;left:50%;top:52svh;transform:translateX(-50%);z-index:2147483000;padding:10px 18px;border-radius:999px;
+    background:#1c150ecc;border:1px solid #d6a86566;color:var(--ink);font-size:15px;white-space:nowrap;
+    animation:pulse 2s ease-in-out infinite;transition:opacity .5s}
+  .hint.off{opacity:0;pointer-events:none}
+  @keyframes pulse{50%{box-shadow:0 0 0 8px #d6a86518}}
+  :focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+</style>
+<div class="hint" id="hint">اسحب السلسلة أو المس اللمبة</div>
+<div class="bar" role="toolbar" aria-label="التحكم بالإضاءة">
+  <div class="row">
+    <button class="pw" id="pw" aria-pressed="false" aria-label="تشغيل اللمبة">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg>
+    </button>
+    <div class="seg" id="seg">
+      <button data-t="warm" aria-pressed="true">دافي</button>
+      <button data-t="neutral" aria-pressed="false">محايد</button>
+      <button data-t="cool" aria-pressed="false">أبيض</button>
+    </div>
+    <button class="room" id="room" aria-pressed="false" aria-label="نوّر المحل كامل" title="نوّر المحل كامل">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </div>
+  <label class="dim">خافت<input id="dim" type="range" min="15" max="100" value="100" aria-label="شدة الإضاءة">قوي</label>
+</div>
+
 <edison-bulb></edison-bulb>
+
+<script>
+{
+  const WA_NUMBER = ""; // رقم واتساب المحل بالصيغة الدولية بدون + مثل 9665XXXXXXXX
+  const wa = t => "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(t);
+  document.getElementById("waTop").href = wa("السلام عليكم، عندي استفسار عن الإضاءة في brg Lighting");
+  document.getElementById("waBig").href = wa("السلام عليكم، أبغى أزور المحل / أطلب إضاءة من brg Lighting");
+
+  const S = 'fill="none" stroke="#d6a865" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"';
+  const G = 'fill="#ffcf7a"';
+  const ICON = {
+    chandelier: `<svg viewBox="0 0 120 120"><g ${S}><path d="M60 8v26"/><circle cx="60" cy="38" r="4"/><path d="M60 42v18"/><path d="M22 60c10 14 66 14 76 0"/><path d="M60 60c-14 0-30-4-38 0M60 60c14 0 30-4 38 0"/><path d="M22 60v-12M41 66v-14M60 68v-14M79 66v-14M98 60v-12"/><path d="M38 72l-2 10M60 74v12M82 72l2 10M50 72l-1 8M70 72l1 8"/></g><g ${G}><path d="M22 40c-3 4 0 8 0 8s3-4 0-8Z"/><path d="M41 44c-3 4 0 8 0 8s3-4 0-8Z"/><path d="M60 46c-3 4 0 8 0 8s3-4 0-8Z"/><path d="M79 44c-3 4 0 8 0 8s3-4 0-8Z"/><path d="M98 40c-3 4 0 8 0 8s3-4 0-8Z"/></g><g fill="#e9d2a8"><path d="M36 82l-3 6 3 4 3-4Z"/><path d="M60 86l-3 6 3 5 3-5Z"/><path d="M84 82l-3 6 3 4 3-4Z"/></g></svg>`,
+    pendant: `<svg viewBox="0 0 120 120"><g ${S}><path d="M60 6v34"/><path d="M52 40h16v8H52z"/><path d="M52 48C34 52 24 64 22 76h76c-2-12-12-24-30-28"/></g><circle cx="60" cy="84" r="10" ${G}/><g ${S} opacity=".5"><path d="M30 92l-10 14M90 92l10 14M60 98v16"/></g></svg>`,
+    spot: `<svg viewBox="0 0 120 120"><g ${S}><circle cx="60" cy="48" r="32"/><circle cx="60" cy="48" r="22"/></g><circle cx="60" cy="48" r="12" ${G}/><g ${S} opacity=".45"><path d="M42 82l-12 30M78 82l12 30M60 84v30"/></g></svg>`,
+    table: `<svg viewBox="0 0 120 120"><g ${S}><path d="M38 18h44l12 38H26z"/><path d="M60 56v40"/><path d="M40 104h40l-4-8H44z"/></g><ellipse cx="60" cy="60" rx="18" ry="4" fill="#ffcf7a" opacity=".7"/><path d="M44 102h32" stroke="#8a7a68" stroke-width="2"/></svg>`,
+    sconce: `<svg viewBox="0 0 120 120"><g ${S}><rect x="18" y="40" width="14" height="40" rx="4"/><path d="M32 60h22c8 0 12-6 12-14"/><path d="M58 46h16"/></g><circle cx="66" cy="30" r="15" fill="none" stroke="#e9d2a8" stroke-width="2.4"/><circle cx="66" cy="30" r="7" ${G}/></svg>`,
+    strip: `<svg viewBox="0 0 120 120"><path d="M10 80c20-40 30 20 50-20s30 20 50-20" fill="none" stroke="#d6a865" stroke-width="10" stroke-linecap="round"/><g ${G}><circle cx="16" cy="70" r="2.6"/><circle cx="28" cy="58" r="2.6"/><circle cx="42" cy="64" r="2.6"/><circle cx="56" cy="62" r="2.6"/><circle cx="68" cy="48" r="2.6"/><circle cx="82" cy="54" r="2.6"/><circle cx="96" cy="52" r="2.6"/><circle cx="106" cy="40" r="2.6"/></g></svg>`,
+    lantern: `<svg viewBox="0 0 120 120"><g ${S}><circle cx="60" cy="12" r="5"/><path d="M46 26h28l-6-8H52z"/><path d="M42 26h36v6H42z"/><path d="M44 32l4 56h24l4-56"/><path d="M60 32v56"/><path d="M40 88h40v8H40z"/></g><path d="M52 52c0-6 8-10 8-16 0 6 8 10 8 16a8 8 0 0 1-16 0Z" ${G} opacity=".9"/></svg>`,
+    bulb: `<svg viewBox="0 0 120 120"><g ${S}><path d="M50 96h20M50 104h20M52 112h16"/><path d="M48 88c0-8-16-18-16-40a28 28 0 0 1 56 0c0 22-16 32-16 40z"/></g><g fill="none" stroke="#ffcf7a" stroke-width="2.2"><path d="M54 86V54M66 86V54"/><path d="M54 54c2-4 4 4 6 0s4 4 6 0"/><path d="M50 62c4-3 6 3 10 0s6 3 10 0"/></g></svg>`,
+    floor: `<svg viewBox="0 0 120 120"><g ${S}><path d="M70 12c-18 0-28 10-30 22h40c-2-12-6-22-10-22z"/><path d="M60 34v70"/><path d="M42 110h36"/><path d="M60 104l-14 6M60 104l14 6"/></g><ellipse cx="60" cy="36" rx="16" ry="3" fill="#ffcf7a" opacity=".8"/></svg>`
+  };
+  const P = [
+    { n: "ثريا كريستال ملكية", c: "ثريات", p: 4850, i: "chandelier" },
+    { n: "معلّقة قبة نحاسية", c: "معلّقات", p: 320, i: "pendant" },
+    { n: "سبوت مدفون ١٢ واط", c: "سبوتات", p: 45, i: "spot" },
+    { n: "أباجورة قاعدة رخام", c: "أباجورات", p: 590, i: "table" },
+    { n: "جداري كرة زجاج", c: "جداري", p: 260, i: "sconce" },
+    { n: "شريط LED ذكي ٥ م", c: "LED", p: 140, i: "strip" },
+    { n: "فانوس خارجي أسود", c: "خارجي", p: 380, i: "lantern" },
+    { n: "لمبة فتيل 2200K", c: "لمبات", p: 25, i: "bulb" },
+    { n: "ستاند أرضي مقوّس", c: "أباجورات", p: 740, i: "floor" },
+    { n: "معلّقة إديسون ثلاثية", c: "معلّقات", p: 465, i: "bulb" }
+  ];
+  const cats = ["الكل", ...new Set(P.map(x => x.c))];
+  const fmt = n => n.toLocaleString("ar-SA");
+  const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  const chips = document.getElementById("chips"), grid = document.getElementById("grid");
+  let cat = "الكل";
+  function drawChips() {
+    chips.innerHTML = cats.map(c => `<button class="chip" aria-pressed="${c === cat}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+  }
+  function drawGrid() {
+    grid.innerHTML = P.filter(x => cat === "الكل" || x.c === cat).map((x, k) => `
+      <article class="card" data-shadow="16">
+        <figure>${ICON[x.i]}</figure>
+        <div class="t">
+          <small>${esc(x.c)}</small>
+          <h4>${esc(x.n)}</h4>
+          <div class="price" data-reveal>${fmt(x.p)} <span>ر.س</span></div>
+          <button class="order" data-k="${P.indexOf(x)}">اطلب</button>
+        </div>
+      </article>`).join("");
+  }
+  chips.addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    cat = b.dataset.c; drawChips(); drawGrid(); refresh();
+  });
+  grid.addEventListener("click", e => {
+    const b = e.target.closest(".order"); if (!b) return;
+    const x = P[+b.dataset.k];
+    window.open(wa(`السلام عليكم، أبغى أطلب من brg Lighting:\n${x.n} — ${fmt(x.p)} ر.س`), "_blank");
+  });
+  drawChips(); drawGrid();
+
+  // ---- the bulb ----
+  const bulb = document.querySelector("edison-bulb");
+  const TEMPS = {
+    warm:    { rampAmber: "#FF7D14", rampGold: "#FFA63A", rampWork: "#FFC66A", rampWhite: "#FFF1C8", tint: "#FFFFFF", glassTint: "#FF8A2A" },
+    neutral: { rampAmber: "#FFA24A", rampGold: "#FFD49A", rampWork: "#FFEBCB", rampWhite: "#FFFFFF", tint: "#E6E6F2", glassTint: "#FFD2A0" },
+    cool:    { rampAmber: "#FFC890", rampGold: "#F2EEFF", rampWork: "#EAF1FF", rampWhite: "#FFFFFF", tint: "#A9C3FF", glassTint: "#CFE0FF" }
+  };
+  const state = { on: false, temp: "warm", room: false };
+  bulb.set({ on: false, controls: false, x: 0.5, y: 0.27, size: 0.12, reach: 0.95, revealReach: 2.1, dark: 0.96, mode: "room", ...TEMPS.warm });
+
+  const pw = document.getElementById("pw"), hint = document.getElementById("hint");
+  function ui() {
+    pw.setAttribute("aria-pressed", state.on);
+    pw.setAttribute("aria-label", state.on ? "إطفاء اللمبة" : "تشغيل اللمبة");
+    if (state.on) hint.classList.add("off");
+  }
+  bulb.addEventListener("change", e => { state.on = !!e.detail.on; ui(); });
+  pw.addEventListener("click", () => bulb.toggle());
+
+  document.getElementById("seg").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    state.temp = b.dataset.t;
+    for (const x of e.currentTarget.children) x.setAttribute("aria-pressed", x === b);
+    bulb.set(TEMPS[state.temp]);
+    if (!state.on) bulb.on();
+  });
+  const room = document.getElementById("room");
+  room.addEventListener("click", () => {
+    state.room = !state.room;
+    room.setAttribute("aria-pressed", state.room);
+    bulb.set({ dark: state.room ? 0.5 : 0.96 });
+  });
+  document.getElementById("dim").addEventListener("input", e => bulb.set({ level: e.target.value / 100 }));
+
+  function refresh() { if (bulb.refresh) bulb.refresh(); }
+}
+</script>
 </body>
 </html>
