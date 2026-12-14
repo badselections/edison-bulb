@@ -255,15 +255,14 @@
     // where the crop sits on screen now
     const S = { x: c.ox + x0 * c.k, y: c.oy + y0 * c.k, w: cw * c.k, h: ch * c.k };
     // where it lands: centred, as large as fits above the price
-    const maxW = Math.min(c.vw * .86, 460), maxH = c.vh * .5;
+    const maxW = Math.min(c.vw * .82, 440), maxH = c.vh * .48;
     const f = Math.min(maxW / cw, maxH / ch);
     const F = { w: cw * f, h: ch * f }; F.x = (c.vw - F.w) / 2; F.y = Math.max(70, c.vh * .44 - F.h / 2 - 40);
     fly = document.createElement("div"); fly.className = "fly";
     Object.assign(fly.style, {
       width: F.w + "px", height: F.h + "px",
-      backgroundImage: 'url("shop.jpg")',
-      backgroundSize: (IMG.w * f) + "px " + (IMG.h * f) + "px",
-      backgroundPosition: (-x0 * f) + "px " + (-y0 * f) + "px",
+      backgroundImage: `url("products/p${i}.jpg")`,
+      backgroundSize: "100% 100%",
       transform: `translate(${S.x}px,${S.y}px) scale(${S.w / F.w})`
     });
     document.body.appendChild(fly);
@@ -313,6 +312,7 @@
     // the room brightens first, then the lamp glows melt into it
     later(end, () => fadeTo(LIT, 4200));
     later(end + 3600, () => document.body.classList.add("ready"));
+    PRODUCTS.forEach((_, i) => { const im = new Image(); im.src = `products/p${i}.jpg`; });
     later(end + 1400, () => lampEls.forEach(d => d.classList.remove("lit")));
   }
   function lightsOff() {
