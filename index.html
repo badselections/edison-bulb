@@ -111,6 +111,14 @@
   <h2 data-shadow-text="12">الضوء الوهاج</h2>
 </div>
 
+<style>
+  .lamp{position:fixed;inset:0;pointer-events:none;z-index:2147480001;opacity:0;
+    background-repeat:no-repeat;filter:brightness(1.2) saturate(1.08)}
+  .lamp.on{animation:lampOn .7s ease-out forwards}
+  .lamp.out{opacity:0!important;animation:none;transition:opacity 3s ease}
+  @keyframes lampOn{0%{opacity:0}18%{opacity:.75}30%{opacity:.12}48%{opacity:.9}60%{opacity:.45}100%{opacity:1}}
+</style>
+
 <edison-bulb></edison-bulb>
 
 <script>
@@ -122,10 +130,10 @@
   const bulb = document.querySelector("edison-bulb");
   const DARK = { dark: 0.96, pool: 0.95 };   // shop in the dark, strong warm glow
   const LIT  = { dark: 0, pool: 0.12 };      // shop photo in its real colours, faint glow
-  bulb.set({ on: false, controls: false, x: 0.5, y: 0.27, size: 0.12, reach: 0.95, mode: "room", ...DARK });
+  bulb.set({ on: false, controls: false, x: 0.5, y: 0.27, size: 0.12, reach: 0.28, falloff: 2.4, mode: "room", ...DARK });
 
   // After the bulb is switched on, let its glow settle so the real photo shows through.
-  let cur = { ...DARK }, anim = 0, wait = 0;
+  let cur = { ...DARK }, anim = 0;
   function fadeTo(to, ms) {
     cancelAnimationFrame(anim);
     const from = { ...cur }, t0 = performance.now();
@@ -137,11 +145,64 @@
     };
     anim = requestAnimationFrame(step);
   }
-  bulb.addEventListener("change", e => {
-    clearTimeout(wait);
-    if (e.detail.on) wait = setTimeout(() => fadeTo(LIT, 4500), 2500);
-    else fadeTo(DARK, 600);
-  });
+  // ---- the shop's own lamps light up one after another ----
+  // x, y, r are in the original photo's pixels (1200 × 2133)
+  const IMG = { w: 1200, h: 2133 };
+  const LAMPS = [
+    { x: 960, y: 300, r: 330 },  // big crystal chandelier
+    { x: 170, y: 110, r: 200 },  // crystal chandelier, top left
+    { x: 650, y: 110, r: 190 },  // gold chandelier, top
+    { x: 240, y: 450, r: 210 },  // white flower chandelier
+    { x: 520, y: 690, r: 160 },  // spiral crystal pendant
+    { x: 190, y: 700, r: 120 },  // floral globe
+    { x: 160, y: 1010, r: 200 }, // gold table lamp
+    { x: 620, y: 1220, r: 130 }, // white drum lamp
+    { x: 1000, y: 960, r: 140 }  // gold wall sconces
+  ];
+  const lampEls = LAMPS.map(() => { const d = document.createElement("div"); d.className = "lamp"; return d; });
+  function placeLamps() {
+    const vw = innerWidth, vh = innerHeight, k = Math.max(vw / IMG.w, vh / IMG.h);
+    const ox = (vw - IMG.w * k) / 2, oy = (vh - IMG.h * k) / 2, bw = IMG.w * k, bh = IMG.h * k;
+    LAMPS.forEach((L, i) => {
+      const x = ox + L.x * k, y = oy + L.y * k, r = L.r * k * 1.15;
+      const el = lampEls[i];
+      el.style.background = `radial-gradient(circle at ${x}px ${y}px, rgba(255,205,130,.55), rgba(255,170,80,.18) ${r * .55}px, transparent ${r}px), url("shop.jpg") ${ox}px ${oy}px / ${bw}px ${bh}px no-repeat`;
+      const m = `radial-gradient(circle at ${x}px ${y}px, #000 0, #000 ${r * .45}px, transparent ${r * 1.25}px)`;
+      el.style.webkitMaskImage = m; el.style.maskImage = m;
+    });
+  }
+  addEventListener("resize", placeLamps);
+  addEventListener("load", () => setTimeout(() => { lampEls.forEach(d => document.body.appendChild(d)); placeLamps(); }, 200));
+
+  // a faint click for each lamp (same shared audio as the bulb)
+  function tick() {
+    try {
+      const c = new AudioContext(), t = c.currentTime, n = Math.floor(c.sampleRate * .02);
+      const buf = c.createBuffer(1, n, c.sampleRate), ch = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4);
+      const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      src.buffer = buf; f.type = "bandpass"; f.frequency.value = 2200; f.Q.value = 1.1; g.gain.value = .12;
+      src.connect(f).connect(g).connect(c.destination); src.start(t);
+    } catch (e) {}
+  }
+
+  let timers = [];
+  const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+  const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+  function lightShow() {
+    clearTimers();
+    lampEls.forEach(d => d.classList.remove("on", "out"));
+    const start = 2200, gap = 450;
+    lampEls.forEach((d, i) => later(start + i * gap, () => { d.classList.add("on"); tick(); }));
+    const end = start + lampEls.length * gap + 500;
+    later(end, () => { fadeTo(LIT, 3500); lampEls.forEach(d => d.classList.add("out")); });
+  }
+  function lightsOff() {
+    clearTimers();
+    lampEls.forEach(d => { d.classList.remove("on"); d.classList.add("out"); });
+    fadeTo(DARK, 600);
+  }
+  bulb.addEventListener("change", e => { e.detail.on ? lightShow() : lightsOff(); });
 }
 </script>
 </body>
