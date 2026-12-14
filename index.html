@@ -104,7 +104,7 @@
   .name h1 b{font:700 1em/1 "Readex Pro",sans-serif;letter-spacing:-.03em;color:var(--brass)}
   .name h2{margin:12px 0 0;font:600 clamp(28px,8vw,46px)/1.15 "Readex Pro",sans-serif;color:var(--glow)}
   .name::before{content:"";position:absolute;inset:-40px -10px;z-index:-1;
-    background:radial-gradient(closest-side,#0d0a07cc,#0d0a0700)}
+    background:radial-gradient(closest-side,#0d0a0799,#0d0a0700)}
 </style>
 <div class="name">
   <h1 data-shadow-text="16"><b>brg</b> Lighting</h1>
@@ -120,7 +120,28 @@
   document.getElementById("waTop").href = wa("السلام عليكم، عندي استفسار عن الإضاءة في brg Lighting");
 
   const bulb = document.querySelector("edison-bulb");
-  bulb.set({ on: false, controls: false, x: 0.5, y: 0.27, size: 0.12, reach: 0.95, dark: 0.96, mode: "room" });
+  const DARK = { dark: 0.96, pool: 0.95 };   // shop in the dark, strong warm glow
+  const LIT  = { dark: 0, pool: 0.12 };      // shop photo in its real colours, faint glow
+  bulb.set({ on: false, controls: false, x: 0.5, y: 0.27, size: 0.12, reach: 0.95, mode: "room", ...DARK });
+
+  // After the bulb is switched on, let its glow settle so the real photo shows through.
+  let cur = { ...DARK }, anim = 0, wait = 0;
+  function fadeTo(to, ms) {
+    cancelAnimationFrame(anim);
+    const from = { ...cur }, t0 = performance.now();
+    const step = now => {
+      const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+      cur = { dark: from.dark + (to.dark - from.dark) * e, pool: from.pool + (to.pool - from.pool) * e };
+      bulb.set(cur);
+      if (k < 1) anim = requestAnimationFrame(step);
+    };
+    anim = requestAnimationFrame(step);
+  }
+  bulb.addEventListener("change", e => {
+    clearTimeout(wait);
+    if (e.detail.on) wait = setTimeout(() => fadeTo(LIT, 2600), 900);
+    else fadeTo(DARK, 600);
+  });
 }
 </script>
 </body>
